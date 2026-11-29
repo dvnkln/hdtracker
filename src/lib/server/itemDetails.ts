@@ -67,14 +67,15 @@ export function trailersOf(itemIds: number[]) {
 
 // What the library can be filtered by, from the stored details of some titles: their genres,
 // the streaming services that have them in their flat rate (renting and buying do not count –
-// the question is "what of this runs at …"), and for games the stores and platforms. Titles
-// without stored details are left out.
+// the question is "what of this runs at …"), and for games the stores and platforms. Plus the
+// series of a movie, for the order. Titles without stored details are left out.
 export function filterFactsOf(itemIds: number[]) {
 	type Facts = {
 		genres: string[];
 		services: { name: string; logoUrl: string }[];
 		stores: StoreKey[];
 		platforms: string[];
+		series?: string;
 	};
 	if (itemIds.length === 0) return new Map<number, Facts>();
 	const rows = getDb()
@@ -89,24 +90,26 @@ export function filterFactsOf(itemIds: number[]) {
 				genres: row.info.genres ?? [],
 				services: (row.info.watch?.flatrate ?? []).map(({ name, logoUrl }) => ({ name, logoUrl })),
 				stores: (row.info.stores ?? []).map((store) => store.key),
-				platforms: row.info.platforms ?? []
+				platforms: row.info.platforms ?? [],
+				series: row.info.series
 			}
 		])
 	);
 }
 
 // The streaming offers of titles, for the streaming overview: in a flat rate, and to rent or buy
-// (one list, each store once). Titles without stored details are left out.
+// (one list, each store once) – and the series of a movie, for the order. Titles without stored details are left out.
 export function streamingOffersOf(itemIds: number[]) {
 	type Offer = { name: string; logoUrl: string };
-	if (itemIds.length === 0) return new Map<number, { flatrate: Offer[]; purchase: Offer[] }>();
+	type Offers = { flatrate: Offer[]; purchase: Offer[]; series?: string };
+	if (itemIds.length === 0) return new Map<number, Offers>();
 	const rows = getDb()
 		.select({ itemId: itemDetails.itemId, info: itemDetails.info })
 		.from(itemDetails)
 		.where(inArray(itemDetails.itemId, itemIds))
 		.all();
 	const plain = ({ name, logoUrl }: Offer) => ({ name, logoUrl });
-	return new Map(
+	return new Map<number, Offers>(
 		rows.map((row) => {
 			const watch = row.info.watch;
 			const purchase = new Map<string, Offer>();
@@ -115,7 +118,11 @@ export function streamingOffersOf(itemIds: number[]) {
 			}
 			return [
 				row.itemId,
-				{ flatrate: (watch?.flatrate ?? []).map(plain), purchase: [...purchase.values()] }
+				{
+					flatrate: (watch?.flatrate ?? []).map(plain),
+					purchase: [...purchase.values()],
+					series: row.info.series
+				}
 			];
 		})
 	);

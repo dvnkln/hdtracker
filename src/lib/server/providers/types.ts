@@ -305,6 +305,9 @@ export type Details = {
 	// Anime: what it is and which other anime it belongs with (to show a series as one in the
 	// library). Missing in details stored before it existed.
 	anime?: AnimeFacts;
+	// Movies: the series it is part of (ID of the TMDB collection), to show its parts together.
+	// Missing in details stored before it existed.
+	series?: string;
 	links: { name: string; url: string }[]; // e.g. anime streaming sites (not region-checked)
 	similar: SearchResult[];
 };

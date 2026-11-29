@@ -13,6 +13,7 @@
 	import { NOTHING, pickAll, pickGroup, pickOne, pickRange } from '#lib/selection.js';
 	import { sharingFor } from '#lib/sharing.js';
 	import { toast } from '#lib/toasts.svelte.js';
+	import { withSeriesTogether } from '#lib/movieOrder.js';
 	import { titles } from '#lib/titles.svelte.js';
 	import Notice from '#lib/components/Notice.svelte';
 	import PeopleSheet from '#lib/components/PeopleSheet.svelte';
@@ -175,7 +176,11 @@
 	let sections = $derived(
 		statusesFor(data.category)
 			.map((status) => {
-				const items = shown.filter((i) => i.status === status);
+				// (Movies: the parts of a series together, in order of release)
+				const items = withSeriesTogether(
+					shown.filter((i) => i.status === status),
+					(i) => data.facts[i.id]?.series
+				);
 				return { status, items, posters: postersOf(status, items) };
 			})
 			.filter((s) => s.posters.length > 0)

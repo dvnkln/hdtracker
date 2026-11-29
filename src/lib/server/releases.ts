@@ -344,15 +344,15 @@ export async function prepareAnimeTitles() {
 // 3 = one logo per streaming service, 4 = AniList's direct links on the logos of anime,
 // 5 = channels without their service left out, 6 = the same for names with a space at the end,
 // 7 = what an anime is and what it belongs with (series in the library), 8 = movies: out once
-// out in the region.
-export const DETAILS_VERSION = '8';
+// out in the region, 9 = movies: the series they are part of.
+export const DETAILS_VERSION = '9';
 
 // Called at startup. After an update that changes what is stored about a title, the whole
 // library is loaded again once – in the background, with the usual pauses, like after
 // changing the content language. A new installation has nothing to load again.
 // A version that only concerns some areas reloads only those – when coming from the version
 // right before it; from older ones everything.
-const ONLY_AREAS: Record<string, Category[]> = { '8': ['movies'] };
+const ONLY_AREAS: Record<string, Category[]> = { '9': ['movies'] };
 
 export function prepareStoredDetails() {
 	const from = getSetting('detailsVersion');

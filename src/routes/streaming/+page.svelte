@@ -9,6 +9,7 @@
 	import { STREAMING_AREAS } from '#lib/status.js';
 	import { sortServices, type StreamingOrder } from '#lib/streamingOrder.js';
 	import { STICKY_SUMMARY, backToFolded, markStuck } from '#lib/stickySections.js';
+	import { withSeriesTogether } from '#lib/movieOrder.js';
 	import { titles } from '#lib/titles.svelte.js';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import Notice from '#lib/components/Notice.svelte';
@@ -90,7 +91,10 @@
 	type Part = 'flatrate' | 'purchase';
 	let byId = $derived(new Map(data.items.map((item) => [item.id, item])));
 	const inArea = (ids: number[], area: string) =>
-		ids.map((id) => byId.get(id)!).filter((item) => item.category === area);
+		withSeriesTogether(
+			ids.map((id) => byId.get(id)!).filter((item) => item.category === area),
+			(item) => item.series
+		);
 	let buying = $derived(new Set(page.url.searchParams.get('buy')?.split(',') ?? []));
 	let sections = $derived(
 		chosen

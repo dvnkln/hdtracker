@@ -25,18 +25,18 @@ it('after an update that stores more about a title, the library is loaded again 
 	expect(stored(movie.id).metadataUpdatedAt).not.toBeNull();
 });
 
-it('version 8 reloads only movies when coming from version 7, everything from older ones', () => {
+it('version 9 reloads only movies when coming from version 8, everything from older ones', () => {
 	vi.mocked(fetch).mockRejectedValue(new Error('offline'));
 	const loaded = { metadataUpdatedAt: new Date() };
 	const movie = addItem({ externalId: '8', ...loaded });
 	const game = addItem({ category: 'games', externalId: '9', ...loaded });
 
-	setSettings({ detailsVersion: '7' });
+	setSettings({ detailsVersion: '8' });
 	prepareStoredDetails();
 	expect(stored(movie.id).metadataUpdatedAt).toBeNull();
 	expect(stored(game.id).metadataUpdatedAt).not.toBeNull();
 
-	setSettings({ detailsVersion: '6' });
+	setSettings({ detailsVersion: '7' });
 	prepareStoredDetails();
 	expect(stored(game.id).metadataUpdatedAt).toBeNull();
 });

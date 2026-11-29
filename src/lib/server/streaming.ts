@@ -64,7 +64,9 @@ export function streamingOverview(userId: number) {
 	const all = [...services.values(), ...stores.values()];
 	const listed = new Set(all.flatMap((s) => [...s.ids, ...s.purchase]));
 	return {
-		items: items.filter((item) => listed.has(item.id)),
+		items: items
+			.filter((item) => listed.has(item.id))
+			.map((item) => ({ ...item, series: offers.get(item.id)?.series })),
 		// One list (wish of the user: no separate block for the stores), in the user's order
 		services: sortServices(all, streamingOrder(userId))
 	};

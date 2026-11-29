@@ -168,6 +168,7 @@ type TmdbCommon = {
 export type TmdbMovieFull = TmdbMovie &
 	TmdbCommon & {
 		runtime: number | null;
+		belongs_to_collection?: { id: number } | null;
 		release_dates: {
 			results: { iso_3166_1: string; release_dates: { type: number; release_date: string }[] }[];
 		};
@@ -313,6 +314,7 @@ export async function getMovieInfo(id: string, language: string, region: string)
 		item,
 		externalUrl: `https://www.themoviedb.org/movie/${m.id}`,
 		runtime: m.runtime || null,
+		series: m.belongs_to_collection ? String(m.belongs_to_collection.id) : undefined,
 		seasonCount: null,
 		episodeCount: null,
 		episodeRuntime: null,
