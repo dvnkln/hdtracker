@@ -43,18 +43,30 @@ test('the letter one is at while scrolling fast and while dragging the handle', 
 
 	// Dragging it goes through the page, down and back up
 	await page.evaluate(() => scrollTo(0, 400));
-	const box = (await handle.boundingBox())!;
+	// (It moves there with the next frame: wait until it stands still, or the mouse misses it)
+	let box = { x: 0, y: -1, width: 0, height: 0 };
+	await expect
+		.poll(async () => {
+			const before = box.y;
+			box = (await handle.boundingBox())!;
+			return box.y === before;
+		})
+		.toBe(true);
 	const x = box.x + box.width / 2;
 	const y = box.y + box.height / 2;
 	await page.evaluate(() => scrollBy(0, 1));
 	await page.mouse.move(x, y);
 	await page.mouse.down();
 	await page.mouse.move(x, y + 20);
+	// Large: it is really held (small also shows after scrolling fast)
+	await expect(bubble).toHaveCSS('width', '56px');
 	await expect(bubble).toHaveCSS('opacity', '1');
-	const down = await page.evaluate(() => scrollY);
-	expect(down).toBeGreaterThan(500);
+	// (The browser hands on a move with its next frame: wait until it has arrived)
+	const scrolled = () => page.evaluate(() => scrollY);
+	await expect.poll(scrolled).toBeGreaterThan(500);
+	const down = await scrolled();
 	await page.mouse.move(x, y - 10);
-	await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(down);
+	await expect.poll(scrolled).toBeLessThan(down);
 	await page.mouse.up();
 	await expect(bubble).toHaveCSS('opacity', '0');
 
