@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mockFetch } from '../../../tests/helpers';
 import { inSeriesOrder, likelyCollections } from './movieSeries';
-import { searchMovies } from './tmdb';
+import { searchCategory } from '../search';
 import type { SearchResult } from './types';
 
 const hit = (id: number, title: string, date: string | null, originalTitle: string | null = null) =>
@@ -97,7 +97,7 @@ describe('likelyCollections', () => {
 	});
 });
 
-describe('searchMovies', () => {
+describe('a movie search', () => {
 	const movie = (id: number, title: string, release_date: string) => ({
 		id,
 		title,
@@ -121,15 +121,37 @@ describe('searchMovies', () => {
 			'/search/collection': found(70),
 			'/collection/70': { id: 70, parts: [{ id: 3 }, { id: 2 }, { id: 1 }] }
 		});
-		expect(ids(await searchMovies('saga', 'en-US'))).toEqual(['1', '2', '3']);
+		expect(ids(await searchCategory('movies', 'saga 0'))).toEqual(['1', '2', '3']);
 		expect(calls).toHaveLength(3);
 	});
 
 	it("keeps TMDB's order when the series cannot be loaded", async () => {
 		mockFetch({ '/search/movie': shuffled, '/search/collection': found(71) });
-		expect(ids(await searchMovies('saga', 'en-US'))).toEqual(['1', '3', '2']);
-		mockFetch({ '/search/movie': shuffled });
-		expect(ids(await searchMovies('saga', 'en-US'))).toEqual(['1', '3', '2']);
+		expect(ids(await searchCategory('movies', 'saga 1'))).toEqual(['1', '3', '2']);
+		// The next time it can: sorted, without asking for the hits again
+		const calls = mockFetch({ '/collection/71': { parts: [{ id: 1 }, { id: 2 }, { id: 3 }] } });
+		expect(ids(await searchCategory('movies', 'saga 1'))).toEqual(['1', '2', '3']);
+		expect(calls).toHaveLength(1);
+	});
+
+	it('sorts the other series when one cannot be loaded', async () => {
+		mockFetch({
+			'/search/movie': {
+				results: [
+					...shuffled.results,
+					movie(8, 'Tale: Two', '2010-01-01'),
+					movie(7, 'Tale', '2000-01-01')
+				]
+			},
+			'/search/collection': {
+				results: [
+					{ id: 75, name: 'Saga Collection' },
+					{ id: 76, name: 'Tale Collection' }
+				]
+			},
+			'/collection/76': { parts: [{ id: 7 }, { id: 8 }] }
+		});
+		expect(ids(await searchCategory('movies', 'saga tale'))).toEqual(['1', '3', '2', '7', '8']);
 	});
 
 	it('does not wait for a series that takes too long', async () => {
@@ -138,13 +160,13 @@ describe('searchMovies', () => {
 		vi.mocked(fetch).mockImplementation((input, init) =>
 			String(input).includes('/collection/72') ? new Promise(() => {}) : answer(input, init)
 		);
-		expect(ids(await searchMovies('saga', 'en-US'))).toEqual(['1', '3', '2']);
+		expect(ids(await searchCategory('movies', 'saga 2'))).toEqual(['1', '3', '2']);
 	});
 
 	it('asks nothing more than needed', async () => {
 		// One hit: nothing to sort. Two, but only one of the series: the series is not loaded.
 		let calls = mockFetch({ '/search/movie': { results: [movie(1, 'Saga', '2003-01-01')] } });
-		await searchMovies('saga', 'en-US');
+		await searchCategory('movies', 'saga 3');
 		expect(calls).toHaveLength(1);
 		calls = mockFetch({
 			'/search/movie': {
@@ -152,12 +174,12 @@ describe('searchMovies', () => {
 			},
 			'/search/collection': found(74)
 		});
-		expect(ids(await searchMovies('saga', 'en-US'))).toEqual(['1', '2']);
+		expect(ids(await searchCategory('movies', 'my saga'))).toEqual(['1', '2']);
 		expect(calls).toHaveLength(2);
 	});
 
 	it('still fails when the search itself fails', async () => {
 		mockFetch({ '/search/collection': found(73) });
-		await expect(searchMovies('saga', 'en-US')).rejects.toThrow();
+		await expect(searchCategory('movies', 'saga 4')).rejects.toThrow();
 	});
 });

@@ -551,6 +551,13 @@ html[data-theme='c64'] *:not(input, textarea) {
 		display: none;
 	}
 }
+/* Phones: a long library draws its own handle, with the letter (LetterGuide.svelte) */
+html[data-own-scrollbar] {
+	scrollbar-width: none;
+}
+html[data-own-scrollbar]::-webkit-scrollbar {
+	display: none;
+}
 @media (scripting: none) {
 	html {
 		scrollbar-width: thin;

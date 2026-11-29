@@ -11,6 +11,32 @@ const unix = (days) => Math.floor(new Date(`${day(days)}T12:00:00`).getTime() / 
 const noOffers = { results: {} };
 
 // ---- TMDB: movies ----
+// A series (TMDB "collection"), whose order is neither A–Z nor the one the search lists it in
+export const MOVIE_SERIES = { id: 900, name: 'Night Tale Collection' };
+const part = (id, title, release_date) => ({
+	id,
+	title,
+	original_title: title,
+	release_date,
+	poster_path: null,
+	overview: 'A made-up part of a series.',
+	genres: [],
+	vote_average: 6,
+	vote_count: 50,
+	backdrop_path: null,
+	runtime: 100,
+	belongs_to_collection: MOVIE_SERIES,
+	release_dates: { results: [] },
+	'watch/providers': noOffers,
+	recommendations: { results: [] },
+	external_ids: { wikidata_id: null }
+});
+export const SERIES_PARTS = [
+	part(901, 'Night Tale', '2003-09-19'),
+	part(903, 'Night Tale: Awakening', '2012-01-19'),
+	part(902, 'Night Tale: Evolution', '2006-01-12')
+];
+
 export const MOVIES = [
 	{
 		id: 101,

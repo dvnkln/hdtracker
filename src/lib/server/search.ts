@@ -2,7 +2,7 @@ import type { Category } from '#lib/categories.js';
 import { cached } from './cache';
 import { searchAnime } from './providers/anilist';
 import { searchGames } from './providers/igdb';
-import { searchMovies, searchTv } from './providers/tmdb';
+import { orderMovies, searchMovies, searchTv } from './providers/tmdb';
 import type { SearchResult } from './providers/types';
 import { getSetting } from './settings';
 
@@ -42,9 +42,9 @@ export async function searchOrLast(
 }
 
 // Picks the right API for each area of the app.
-export function searchCategory(category: Category, query: string): Promise<SearchResult[]> {
+export async function searchCategory(category: Category, query: string): Promise<SearchResult[]> {
 	const language = getSetting('language');
-	return cached(keyOf(category, query), SEARCH_MS, () => {
+	const hits = await cached(keyOf(category, query), SEARCH_MS, () => {
 		switch (category) {
 			case 'movies':
 				return searchMovies(query, language);
@@ -56,4 +56,6 @@ export function searchCategory(category: Category, query: string): Promise<Searc
 				return searchGames(query);
 		}
 	});
+	// (Not kept with the hits: if the series cannot be asked now, the next time may sort them)
+	return category === 'movies' ? orderMovies(hits, query, language) : hits;
 }

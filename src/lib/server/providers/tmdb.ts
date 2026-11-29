@@ -104,38 +104,50 @@ export async function searchMovies(query: string, language: string): Promise<Sea
 		language,
 		include_adult: 'false'
 	});
-	const hits = data.results.map(movieToResult);
-	if (hits.length < 2) return hits;
-	return Promise.race([
-		orderBySeries(hits, query, language),
-		new Promise<SearchResult[]>((resolve) => setTimeout(resolve, ORDER_MS, hits))
-	]);
+	return data.results.map(movieToResult);
 }
 
 // The order of a series is an extra: a search does not wait longer for it, and without an
-// answer TMDB's own order stays.
+// answer TMDB's own order stays – until the next time: each answer is kept by itself, failures
+// are not.
 const ORDER_MS = 2_000;
+const COLLECTION_SEARCH_MS = 30 * 60_000;
 // The movies of a collection hardly ever change.
 const COLLECTION_MS = 24 * 60 * 60_000;
 
-// Costs one request, plus one for each series found (TMDB cannot append either to a search).
-async function orderBySeries(hits: SearchResult[], query: string, language: string) {
-	try {
-		const found = await tmdb<TmdbPage<CollectionHit>>('/search/collection', { query, language });
-		const series = await Promise.all(
-			likelyCollections(hits, found.results).map(({ id }) =>
-				cached(`tmdb:collection:${id}`, COLLECTION_MS, async () => {
-					const { parts } = await tmdb<{ parts: { id: number }[] }>(`/collection/${id}`, {
-						language
-					});
-					return parts.map((part) => String(part.id));
-				})
-			)
-		);
-		return inSeriesOrder(hits, series);
-	} catch {
-		return hits;
-	}
+// The hits of a movie search with the parts of a series together (movieSeries.ts). Costs one
+// request, plus one for each series found (TMDB cannot append either to a search).
+export async function orderMovies(hits: SearchResult[], query: string, language: string) {
+	if (hits.length < 2) return hits;
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const late = new Promise<SearchResult[]>((resolve) => {
+		timer = setTimeout(resolve, ORDER_MS, hits);
+	});
+	const ordered = seriesOf(hits, query, language).then(
+		(series) => inSeriesOrder(hits, series),
+		() => hits
+	);
+	return Promise.race([ordered, late]).finally(() => clearTimeout(timer));
+}
+
+async function seriesOf(hits: SearchResult[], query: string, language: string) {
+	const found = await cached(
+		`tmdb:collections:${language}:${query.toLowerCase()}`,
+		COLLECTION_SEARCH_MS,
+		() => tmdb<TmdbPage<CollectionHit>>('/search/collection', { query, language })
+	);
+	// (One that fails does not keep the others from being sorted)
+	const loaded = await Promise.allSettled(
+		likelyCollections(hits, found.results).map(({ id }) =>
+			cached(`tmdb:collection:${id}`, COLLECTION_MS, async () => {
+				const { parts } = await tmdb<{ parts: { id: number }[] }>(`/collection/${id}`, {
+					language
+				});
+				return parts.map((part) => String(part.id));
+			})
+		)
+	);
+	return loaded.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
 }
 
 export async function searchTv(query: string, language: string): Promise<SearchResult[]> {

@@ -9,9 +9,17 @@ All notable changes to hdtracker. Each version is also published as a [GitHub re
 
 ## Upcoming release
 
+### ✨ New
+
+- 🔤 Long libraries: scroll fast and see the letter you are at; drag the handle at the edge to jump through the alphabet – on phones, too.
+
 ### 🔧 Improved
 
 - 🔍 Movie search: the parts of a movie series now stand together, in order of release (e.g. all Underworld movies from 2003 to 2016) instead of shuffled. The library and the streaming page do the same.
+
+### 🐛 Fixed
+
+- 🧩 Anime series with web shorts (like Pokémon Concierge) no longer show the shorts as the seasons instead of the TV series.
 
 ## 0.14.2 – 2026-11-23
 

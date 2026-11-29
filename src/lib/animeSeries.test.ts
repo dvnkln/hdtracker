@@ -230,6 +230,20 @@ describe('groupAnime', () => {
 		expect(ids(series.extras)).toEqual(['nunnally', 'roze']);
 	});
 
+	it('prefers the TV series to more numerous web shorts (Pokémon Concierge)', () => {
+		const [series] = groupAnime([
+			hit('short1', 'ONA', '2023-12-28', [
+				['SEQUEL', 'short2'],
+				['PARENT', 'tv']
+			]),
+			hit('short2', 'ONA', '2025-09-04', [['PREQUEL', 'short1']]),
+			hit('tv', 'TV', '2023-04-14', [['SIDE_STORY', 'short1']])
+		]);
+		if (series.kind !== 'series') throw new Error();
+		expect(ids(series.seasons)).toEqual(['tv']);
+		expect(ids(series.extras)).toEqual(['short1', 'short2']);
+	});
+
 	it('uses the first part as the cover when there is no season (only films)', () => {
 		const [series] = groupAnime([
 			hit('m2', 'MOVIE', '2016-01-01', [['PREQUEL', 'm1']]),

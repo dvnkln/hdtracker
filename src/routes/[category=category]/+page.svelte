@@ -4,6 +4,8 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import EmptyState from '#lib/components/EmptyState.svelte';
+	import LetterGuide from '#lib/components/LetterGuide.svelte';
+	import { lettersOf } from '#lib/letters.js';
 	import LibraryFilter from '#lib/components/LibraryFilter.svelte';
 	import { known, offered, passes, releaseOf } from '#lib/libraryFilter.js';
 	import { FunnelX, Joystick, Origami, Popcorn, SearchX, Sofa } from '@lucide/svelte';
@@ -181,7 +183,11 @@
 					shown.filter((i) => i.status === status),
 					(i) => data.facts[i.id]?.series
 				);
-				return { status, items, posters: postersOf(status, items) };
+				const posters = postersOf(status, items);
+				const letters = lettersOf(posters, posterName, (p) =>
+					p.kind === 'single' ? data.facts[p.item.id]?.series : undefined
+				);
+				return { status, items, posters, letters };
 			})
 			.filter((s) => s.posters.length > 0)
 	);
@@ -474,8 +480,8 @@
 						<h2 class="text-lg font-semibold">{statusLabel(data.category, section.status)}</h2>
 					</summary>
 					<ul class="mt-3 {gridClass}">
-						{#each section.posters as poster (poster.key)}
-							<li>
+						{#each section.posters as poster, i (poster.key)}
+							<li data-letter={section.letters[i]}>
 								{#if poster.kind === 'single'}
 									{@const item = poster.item}
 									<PosterCard
@@ -517,6 +523,8 @@
 			{/each}
 		</div>
 	{/if}
+
+	{#if !data.q}<LetterGuide content={sections} />{/if}
 
 	<!-- The parts of an anime series; a part opens the status window on top of it -->
 	<SeriesSheet

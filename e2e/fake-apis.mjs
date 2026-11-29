@@ -9,9 +9,11 @@ import {
 	ANIME_PAST,
 	ANIME_SHOWS,
 	GAMES,
-	MOVIES,
+	MOVIES as OTHER_MOVIES,
+	MOVIE_SERIES,
 	PUSHOVER_TOKEN,
-	SERIES
+	SERIES,
+	SERIES_PARTS
 } from './fixtures.mjs';
 
 const PIXEL = Buffer.from(
@@ -22,6 +24,7 @@ const json = (data, status = 200) =>
 	new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
 const has = (text, query) => text.toLowerCase().includes(query.toLowerCase());
 
+const MOVIES = [...OTHER_MOVIES, ...SERIES_PARTS];
 const SHAKY = {
 	id: 998,
 	title: 'Shaky Movie',
@@ -40,7 +43,10 @@ function tmdb(url) {
 	if (path === '/movie/998') return json({ status_message: 'Service unavailable' }, 503);
 	if (path === '/search/movie' && query === 'Shaky') return json({ results: [SHAKY] });
 	if (path === '/search/movie') return json({ results: MOVIES.filter((m) => has(m.title, query)) });
-	if (path === '/search/collection') return json({ results: [] });
+	if (path === '/search/collection')
+		return json({ results: [MOVIE_SERIES].filter((c) => has(c.name, query)) });
+	if (path === `/collection/${MOVIE_SERIES.id}`)
+		return json({ ...MOVIE_SERIES, parts: SERIES_PARTS });
 	if (path === '/search/tv') return json({ results: SERIES.filter((s) => has(s.name, query)) });
 	if (path === '/watch/providers/regions')
 		return json({ results: [{ iso_3166_1: 'US' }, { iso_3166_1: 'DE' }] });
