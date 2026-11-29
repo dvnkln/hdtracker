@@ -3,6 +3,7 @@ import { cached, remember } from '../cache';
 import { tmdbTrailer, type TmdbVideo } from './trailer';
 import { getStreamingLinks, preloadStreamingLinks, type StreamingLinks } from './wikidata';
 import { mergeServices } from './streamingServices';
+import { inSeriesOrder, likelyCollections, type CollectionHit } from './movieSeries';
 import { contentMessages } from '../i18n';
 import {
 	ProviderError,
@@ -103,7 +104,38 @@ export async function searchMovies(query: string, language: string): Promise<Sea
 		language,
 		include_adult: 'false'
 	});
-	return data.results.map(movieToResult);
+	const hits = data.results.map(movieToResult);
+	if (hits.length < 2) return hits;
+	return Promise.race([
+		orderBySeries(hits, query, language),
+		new Promise<SearchResult[]>((resolve) => setTimeout(resolve, ORDER_MS, hits))
+	]);
+}
+
+// The order of a series is an extra: a search does not wait longer for it, and without an
+// answer TMDB's own order stays.
+const ORDER_MS = 2_000;
+// The movies of a collection hardly ever change.
+const COLLECTION_MS = 24 * 60 * 60_000;
+
+// Costs one request, plus one for each series found (TMDB cannot append either to a search).
+async function orderBySeries(hits: SearchResult[], query: string, language: string) {
+	try {
+		const found = await tmdb<TmdbPage<CollectionHit>>('/search/collection', { query, language });
+		const series = await Promise.all(
+			likelyCollections(hits, found.results).map(({ id }) =>
+				cached(`tmdb:collection:${id}`, COLLECTION_MS, async () => {
+					const { parts } = await tmdb<{ parts: { id: number }[] }>(`/collection/${id}`, {
+						language
+					});
+					return parts.map((part) => String(part.id));
+				})
+			)
+		);
+		return inSeriesOrder(hits, series);
+	} catch {
+		return hits;
+	}
 }
 
 export async function searchTv(query: string, language: string): Promise<SearchResult[]> {

@@ -40,6 +40,7 @@ function tmdb(url) {
 	if (path === '/movie/998') return json({ status_message: 'Service unavailable' }, 503);
 	if (path === '/search/movie' && query === 'Shaky') return json({ results: [SHAKY] });
 	if (path === '/search/movie') return json({ results: MOVIES.filter((m) => has(m.title, query)) });
+	if (path === '/search/collection') return json({ results: [] });
 	if (path === '/search/tv') return json({ results: SERIES.filter((s) => has(s.name, query)) });
 	if (path === '/watch/providers/regions')
 		return json({ results: [{ iso_3166_1: 'US' }, { iso_3166_1: 'DE' }] });

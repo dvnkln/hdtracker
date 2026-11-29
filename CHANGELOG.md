@@ -7,14 +7,19 @@ All notable changes to hdtracker. Each version is also published as a [GitHub re
      "## X.Y.Z – date". Sections (leave out empty ones): ### ✨ New, ### 🔧 Improved, ### 🐛 Fixed,
      ### 🗑️ Removed, and on release ### ⬆️ Updating (what users have to do when updating). -->
 
+## Upcoming release
+
+### 🔧 Improved
+
+- 🔍 Movie search: the parts of a movie series now stand together, in order of release (e.g. all Underworld movies from 2003 to 2016) instead of shuffled.
+
 ## 0.14.2 – 2026-11-23
 
-Two small fixes: anime seasons and the inbox.
+One small fix: the seasons of some anime series.
 
 ### 🐛 Fixed
 
 - 🧩 Anime series whose later parts continue through films (like Code Geass) now list their real seasons as seasons instead of under “OVAs, specials & spin-offs”
-- 📬 A notice that arrived in the same second you opened the inbox no longer stays unread on your next visit
 
 ### ⬆️ Updating
 
@@ -31,6 +36,7 @@ Fixes from a review of the whole code, and stronger protection against password 
 ### 🐛 Fixed
 
 - 📬 Emptying the inbox (or just opening it) no longer swallows notices that arrived after the page was opened – they stay unread until you see them.
+- 📬 A notice that arrived in the same second you opened the inbox no longer stays unread on your next visit.
 - 📺 A series marked as watched without ticking single episodes no longer gets the episodes of later seasons ticked off when the library is loaded again (for example after changing the content language) – only what had aired when you marked it.
 - 🌙 The nightly refresh of movies and series no longer stops when Wikidata, which supplies the direct links to streaming services, is busy.
 - 🔒 A locked account no longer receives notifications on its devices, Pushover, ntfy or webhooks.
