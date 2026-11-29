@@ -7,7 +7,9 @@ All notable changes to hdtracker. Each version is also published as a [GitHub re
      "## X.Y.Z – date". Sections (leave out empty ones): ### ✨ New, ### 🔧 Improved, ### 🐛 Fixed,
      ### 🗑️ Removed, and on release ### ⬆️ Updating (what users have to do when updating). -->
 
-## Upcoming release
+## 0.15.0 – 2026-11-29
+
+Movie series in order of release, and the letter you are at in long libraries.
 
 ### ✨ New
 
@@ -20,6 +22,10 @@ All notable changes to hdtracker. Each version is also published as a [GitHub re
 ### 🐛 Fixed
 
 - 🧩 Anime series with web shorts (like Pokémon Concierge) no longer show the shorts as the seasons instead of the TV series.
+
+### ⬆️ Updating
+
+- Nothing to do: pull the new image and restart. After the first start, your movies are loaded again once in the background (a few minutes with many movies) – until then, movie series in the library may still stand in A–Z.
 
 ## 0.14.2 – 2026-11-23
 
